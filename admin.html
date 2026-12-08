@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Essere · Administración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#D2A4A4;--rosa2:#EBD3D1;--vino:#A06060;--vino2:#7E4447;--crema:#FCF4ED;--canela:#965B3B;--ink:#3B2626;--muted:#7A6260;--line:#EADCD3;--ok:#4F7A45;--warn:#B7791F;--bad:#B03A3A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--crema);color:var(--ink);font:15px/1.5 "DM Sans",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,14px)}
+.firma{font-family:"Pinyon Script",cursive;font-weight:400;line-height:1;margin:0}
+h2,h3{font-family:"Cormorant Garamond",serif;font-weight:500;color:var(--vino2);margin:0}
+h2{font-size:30px}h3{font-size:22px}
+.btn{border:1px solid var(--vino);background:var(--vino);color:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:var(--vino2)}
+.btn.sec{background:#fff;color:var(--vino2)}
+.btn.sec:hover{background:var(--rosa2)}
+.btn.peq{padding:5px 10px;min-height:32px;font-size:13px}
+.btn.rojo{background:#fff;color:var(--bad);border-color:#E3B3B3}
+.btn:disabled{opacity:.55;cursor:wait}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 11px;min-height:40px;width:100%}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:13px;color:var(--muted);font-weight:500}
+label>input,label>select,label>textarea{margin-top:4px}
+:focus-visible{outline:3px solid var(--canela);outline-offset:1px}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;background:var(--rosa);padding:20px}
+#login form{background:#fff;border-radius:22px;padding:32px 28px;width:min(380px,100%);box-shadow:0 20px 40px -20px rgba(126,68,71,.5);display:grid;gap:14px}
+#login .firma{font-size:64px;color:var(--vino);text-align:center}
+#login p{margin:0;text-align:center;color:var(--muted)}
+.error{color:var(--bad);font-size:14px;min-height:1.2em}
+/* app */
+header.top{background:var(--vino2);color:#fff}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+header.top .firma{font-size:42px;color:var(--rosa2)}
+header.top .meta{display:flex;align-items:center;gap:10px;font-size:13px;color:#F1DCD8;flex-wrap:wrap}
+header.top a{color:#fff}
+nav.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex:none;border:0;background:none;padding:14px 14px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--vino2);border-color:var(--vino)}
+section.panel{padding-top:22px;padding-bottom:60px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0 18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi span{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi b{font-size:22px;color:var(--vino2)}
+.kpi.alerta b{color:var(--bad)}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.filtros>*{flex:1 1 170px}
+.filtros .btn{flex:0 0 auto}
+.tabla{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #F3E9E3;vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#FBF6F2;position:sticky;top:0}
+tr.marca td{background:var(--rosa2);font-weight:600;color:var(--vino2);font-size:13px;letter-spacing:.03em}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{display:inline-block;min-width:38px;text-align:center;border-radius:999px;padding:2px 8px;font-weight:600;font-size:13px}
+.st.ok{background:#E5EFDF;color:var(--ok)}.st.bajo{background:#FBEBD0;color:var(--warn)}.st.cero{background:#F6DADA;color:var(--bad)}.st.nc{background:#EEE;color:#777;font-weight:500}
+.sub{font-size:12px;color:var(--muted)}
+.tag{font-size:11px;border-radius:6px;padding:1px 6px;background:#F4E6DA;color:var(--canela);font-weight:600;margin-left:4px}
+.switch{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--ink)}
+.switch input{width:18px;height:18px;min-height:0;accent-color:var(--vino)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.form{display:grid;gap:12px}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff;color:var(--ink);font-size:14px;cursor:pointer}
+.seg input{width:auto;min-height:0;accent-color:var(--vino)}
+.seg label:has(input:checked){border-color:var(--vino);background:var(--rosa2);color:var(--vino2);font-weight:600}
+.lineas{display:grid;gap:8px}
+.linea{display:grid;grid-template-columns:minmax(0,3fr) 90px 130px 120px 36px;gap:8px;align-items:end}
+.linea .tot{font-weight:600;text-align:right;padding-bottom:9px}
+.x{border:0;background:none;font-size:22px;color:var(--muted);cursor:pointer;height:40px}
+.total{font-size:20px;text-align:right;color:var(--vino2);font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw}
+.toast.err{background:var(--bad)}
+dialog{border:0;border-radius:18px;padding:0;width:min(720px,96vw);max-height:92vh;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(59,38,38,.45)}
+dialog form{padding:22px;display:grid;gap:12px}
+.comp{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:grid;gap:2px}
+.comp label{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;font-weight:400}
+.comp input{width:auto;min-height:0}
+.acciones{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.anulado td{color:#AAA;text-decoration:line-through}
+.anulado td:last-child{text-decoration:none}
+.tipo{font-weight:600;font-size:12px;border-radius:6px;padding:2px 7px}
+.tipo.venta{background:#E5EFDF;color:var(--ok)}.tipo.entrada{background:#E2ECF6;color:#2F5D8A}.tipo.salida{background:#FBEBD0;color:var(--warn)}
+.vacio{padding:30px;text-align:center;color:var(--muted)}
+.ayuda{font-size:13px;color:var(--muted);margin:4px 0 0}
+.thumb{width:36px;height:36px;object-fit:contain;border-radius:6px;background:#FBF6F2;vertical-align:middle;margin-right:8px}
+@media(max-width:700px){.linea{grid-template-columns:1fr 70px 1fr 36px}.linea .tot{display:none}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form id="fLogin">
+    <p class="firma">Essere</p>
+    <p>Panel de inventario y ventas</p>
+    <label>Contraseña<input type="password" id="clave" autocomplete="current-password" required autofocus></label>
+    <button class="btn" type="submit">Entrar</button>
+    <div class="error" id="loginErr" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top"><div class="wrap">
+    <p class="firma">Essere</p>
+    <div class="meta"><span id="actualizado"></span><a href="/" target="_blank">Ver la web</a><button class="btn sec peq" id="salir">Salir</button></div>
+  </div></header>
+  <nav class="tabs"><div class="wrap" role="tablist">
+    <button role="tab" data-t="inv" aria-selected="true">Inventario</button>
+    <button role="tab" data-t="mov">Registrar venta / entrada</button>
+    <button role="tab" data-t="his">Historial y ventas</button>
+    <button role="tab" data-t="ban">Banners del mes</button>
+  </div></nav>
+
+  <!-- INVENTARIO -->
+  <section class="panel wrap" id="t-inv">
+    <h2>Inventario</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="filtros">
+      <label>Buscar<input type="search" id="fq" placeholder="Nombre o marca"></label>
+      <label>Marca<select id="fmarca"></select></label>
+      <label>Categoría<select id="fcat"></select></label>
+      <label>Estado<select id="festado">
+        <option value="">Todos</option><option value="cero">Agotados</option><option value="bajo">Pocas unidades (1 a 3)</option>
+        <option value="nc">Sin control de stock</option><option value="web">Visibles en la web</option><option value="oculto">No visibles en la web</option>
+      </select></label>
+      <button class="btn" id="nuevo">+ Nuevo producto</button>
+      <button class="btn sec" id="csvInv">Descargar Excel (CSV)</button>
+    </div>
+    <div class="tabla"><table>
+      <thead><tr><th>Producto</th><th>Categoría</th><th class="num">Cliente final</th><th class="num">Mayorista</th><th class="num">Stock</th><th>En la web</th><th></th></tr></thead>
+      <tbody id="tInv"></tbody>
+    </table></div>
+    <p class="ayuda">Los productos con stock 0 desaparecen solos de la web. "Sin control" significa que aún no llevas el conteo de ese producto: se sigue mostrando en la web. Los kits toman el stock de sus componentes.</p>
+  </section>
+
+  <!-- MOVIMIENTO -->
+  <section class="panel wrap" id="t-mov" hidden>
+    <h2>Registrar movimiento</h2>
+    <div class="card" style="margin-top:14px">
+      <form class="form" id="fMov">
+        <div class="seg" role="radiogroup" aria-label="Tipo">
+          <label><input type="radio" name="tipo" value="venta" checked> Venta</label>
+          <label><input type="radio" name="tipo" value="entrada"> Entrada (llegó mercancía)</label>
+          <label><input type="radio" name="tipo" value="salida"> Salida (muestra, daño, regalo, uso)</label>
+        </div>
+        <div class="fila">
+          <label id="canalBox">Tipo de cliente<select id="canal"><option value="publico">Cliente final</option><option value="mayorista">Mayorista</option></select></label>
+          <label>Fecha<input type="date" id="fecha" required></label>
+          <label>Cliente / nota<input id="nota" placeholder="Ej: Laura, pedido WhatsApp"></label>
+        </div>
+        <datalist id="dlProd"></datalist>
+        <div class="lineas" id="lineas"></div>
+        <div><button type="button" class="btn sec peq" id="otra">+ Agregar otro producto</button></div>
+        <div class="total" id="totalMov"></div>
+        <div class="acciones"><span class="error" id="movErr" role="alert"></span><button class="btn" type="submit" id="btnMov">Registrar</button></div>
+      </form>
+    </div>
+    <h3 style="margin-top:24px">Últimos movimientos</h3>
+    <div class="tabla" style="margin-top:8px"><table><tbody id="tUlt"></tbody></table></div>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section class="panel wrap" id="t-his" hidden>
+    <h2>Historial y ventas</h2>
+    <div class="filtros" style="margin-top:12px">
+      <label>Mes<select id="hmes"></select></label>
+      <label>Tipo<select id="htipo"><option value="">Todos</option><option value="venta">Ventas</option><option value="entrada">Entradas</option><option value="salida">Salidas</option></select></label>
+      <label>Buscar<input type="search" id="hq" placeholder="Producto, marca o nota"></label>
+      <button class="btn sec" id="csvHis">Descargar Excel (CSV)</button>
+    </div>
+    <div class="kpis" id="hkpis"></div>
+    <div class="grid2" id="htops" style="margin-bottom:16px"></div>
+    <div class="tabla"><table>
+      <thead><tr><th>Fecha</th><th>Tipo</th><th>Producto</th><th class="num">Cant.</th><th>Cliente</th><th class="num">Precio</th><th class="num">Total</th><th>Nota</th><th></th></tr></thead>
+      <tbody id="tHis"></tbody>
+    </table></div>
+  </section>
+
+  <!-- BANNERS -->
+  <section class="panel wrap" id="t-ban" hidden>
+    <h2>Banners del mes</h2>
+    <p class="ayuda">Salen de primeras en la web. Si el producto se agota, el banner se oculta solo.</p>
+    <form id="fBan" class="form" style="margin-top:14px">
+      <div class="grid2" id="banCards"></div>
+      <div class="acciones"><a class="btn sec" href="/" target="_blank">Ver cómo queda</a><button class="btn" type="submit">Guardar banners</button></div>
+    </form>
+  </section>
+</div>
+
+<dialog id="dlg"><form id="fProd" method="dialog">
+  <h3 id="dlgTit">Producto</h3>
+  <div class="fila">
+    <label>Marca<input id="pMarca" list="dlMarcas" required></label>
+    <label>Categoría<select id="pCat"></select></label>
+  </div>
+  <datalist id="dlMarcas"></datalist>
+  <div class="fila">
+    <label style="grid-column:span 2">Nombre<input id="pNombre" required></label>
+    <label>Variante / tamaño<input id="pVar" placeholder="Opcional"></label>
+  </div>
+  <div class="fila">
+    <label>Precio cliente final<input id="pPub" type="number" min="0" step="100"></label>
+    <label>Precio mayorista<input id="pMay" type="number" min="0" step="100"></label>
+    <label>Precio antes (tachado)<input id="pAntes" type="number" min="0" step="100" placeholder="Opcional"></label>
+    <label id="pStockBox">Stock actual<input id="pStock" type="number" min="0" step="1" placeholder="Vacío = sin control"></label>
+  </div>
+  <label class="switch"><input type="checkbox" id="pWeb"> Mostrar en la web</label>
+  <label>Foto (enlace de imagen, opcional)<input id="pImg" placeholder="https://… o déjalo como está"></label>
+  <label>Descripción corta<textarea id="pNota"></textarea></label>
+  <details id="pCompBox"><summary style="cursor:pointer;color:var(--vino2);font-weight:600">¿Es un kit? Elige los productos que trae</summary>
+    <p class="ayuda">Al vender el kit se descuenta una unidad de cada producto, y el kit se oculta cuando falta alguno.</p>
+    <input id="pCompQ" placeholder="Filtrar productos" style="margin:6px 0">
+    <div class="comp" id="pComp"></div>
+  </details>
+  <div class="error" id="prodErr" role="alert"></div>
+  <div class="acciones">
+    <button type="button" class="btn rojo" id="pDel">Eliminar producto</button>
+    <span style="display:flex;gap:8px"><button type="button" class="btn sec" id="pCancel">Cancelar</button><button class="btn" id="pSave" value="ok">Guardar</button></span>
+  </div>
+</form></dialog>
+
+<script>
+{
+const CATS={capilar:'Cuidado capilar',kits:'Kits y regalos',perfumes:'Perfumes capilares',cuerpo:'Cuerpo y bronceo',rostro:'Rostro',maquillaje:'Maquillaje',accesorios:'Accesorios'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cop=n=>n===null||n===undefined||n===''?'—':'$'+Math.round(n).toLocaleString('es-CO');
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const hoy=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+let TOKEN=localStorage.getItem('essere-admin-token')||'';
+let E=null; // estado
+let IMGS=null;
+
+function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=msg;t.setAttribute('role','status');document.body.appendChild(t);setTimeout(()=>t.remove(),err?5000:2600)}
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN,...(opt.headers||{})}});
+  let d={};try{d=await r.json()}catch(e){}
+  if(r.status===401&&path!=='/api/login'){salir();throw new Error(d.error||'Sesión terminada')}
+  if(!r.ok)throw new Error(d.error||'Error '+r.status);
+  return d;
+}
+async function accion(body,btn){
+  if(btn)btn.disabled=true;
+  try{const d=await api('/api/admin',{method:'POST',body:JSON.stringify(body)});E=d.estado;pintar();toast(d.mensaje);return true}
+  catch(e){toast(e.message,true);return false}
+  finally{if(btn)btn.disabled=false}
+}
+function salir(){TOKEN='';localStorage.removeItem('essere-admin-token');$('app').hidden=true;$('login').hidden=false}
+$('salir').onclick=salir;
+$('fLogin').onsubmit=async e=>{e.preventDefault();$('loginErr').textContent='';const b=e.submitter;b.disabled=true;
+  try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({clave:$('clave').value})});TOKEN=d.token;localStorage.setItem('essere-admin-token',TOKEN);$('clave').value='';await cargar()}
+  catch(err){$('loginErr').textContent=err.message}finally{b.disabled=false}};
+async function cargar(){E=await api('/api/admin');$('login').hidden=true;$('app').hidden=false;prepararForm();pintar();cargarFotos()}
+async function cargarFotos(){if(IMGS)return;try{const h=await fetch('/').then(r=>r.text());const m=h.match(/<script id="imgs" type="application\/json">([\s\S]*?)<\/script>/);IMGS=m?JSON.parse(m[1]):{};pintarInv()}catch(e){IMGS={}}}
+const foto=p=>{if(!p.img)return '';const s=IMGS&&IMGS[p.img]||(/^https?:/.test(p.img)?p.img:'');return s?`<img class="thumb" src="${esc(s)}" alt="">`:''};
+
+// tabs
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['inv','mov','his','ban'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);window.scrollTo({top:0})});
+
+const byId=id=>E.productos.find(p=>p.id===id);
+const nombre=p=>p.nombre+(p.variante?' · '+p.variante:'');
+const stHtml=p=>{const s=p.stockCalc;if(s===null)return '<span class="st nc">Sin control</span>';return `<span class="st ${s===0?'cero':s<=3?'bajo':'ok'}">${s}</span>`};
+
+function pintar(){
+  $('actualizado').textContent=E.actualizado?'Última actualización: '+new Date(E.actualizado).toLocaleString('es-CO',{dateStyle:'medium',timeStyle:'short'}):'Inventario inicial (aún sin cambios guardados)';
+  const marcas=[...new Set(E.productos.map(p=>p.marca))].sort((a,b)=>a.localeCompare(b));
+  const keep=(sel,html)=>{const v=sel.value;sel.innerHTML=html;sel.value=v};
+  keep($('fmarca'),'<option value="">Todas</option>'+marcas.map(m=>`<option>${esc(m)}</option>`).join(''));
+  keep($('fcat'),'<option value="">Todas</option>'+Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''));
+  $('dlMarcas').innerHTML=marcas.map(m=>`<option value="${esc(m)}">`).join('');
+  $('dlProd').innerHTML=E.productos.map(p=>`<option value="${esc(etiqueta(p))}">`).join('');
+  pintarInv();pintarHis();pintarUlt();pintarBan();
+}
+function pintarInv(){
+  const P=E.productos;
+  const ctl=P.filter(p=>typeof p.stock==='number'&&!p.comp);
+  const unidades=ctl.reduce((a,p)=>a+p.stock,0);
+  const valPub=ctl.reduce((a,p)=>a+p.stock*(p.pub||0),0),valMay=ctl.reduce((a,p)=>a+p.stock*(p.may||p.pub||0),0);
+  const agot=P.filter(p=>p.stockCalc===0).length,bajo=P.filter(p=>p.stockCalc>0&&p.stockCalc<=3).length;
+  $('kpis').innerHTML=`<div class="kpi"><span>Productos</span><b>${P.length}</b></div><div class="kpi"><span>Unidades en bodega</span><b>${unidades.toLocaleString('es-CO')}</b></div><div class="kpi"><span>Valor a precio cliente</span><b>${cop(valPub)}</b></div><div class="kpi"><span>Valor a precio mayorista</span><b>${cop(valMay)}</b></div><div class="kpi ${agot?'alerta':''}"><span>Agotados</span><b>${agot}</b></div><div class="kpi"><span>Pocas unidades</span><b>${bajo}</b></div><div class="kpi"><span>Visibles en la web</span><b>${P.filter(p=>p.web&&p.disponible).length}</b></div>`;
+  const q=norm($('fq').value),fm=$('fmarca').value,fc=$('fcat').value,fe=$('festado').value;
+  const L=P.filter(p=>{if(fm&&p.marca!==fm)return false;if(fc&&p.cat!==fc)return false;if(q&&!q.split(/\s+/).every(w=>norm(p.marca+' '+nombre(p)).includes(w)))return false;
+    const s=p.stockCalc;if(fe==='cero'&&s!==0)return false;if(fe==='bajo'&&!(s>0&&s<=3))return false;if(fe==='nc'&&s!==null)return false;if(fe==='web'&&!(p.web&&p.disponible))return false;if(fe==='oculto'&&p.web&&p.disponible)return false;return true})
+    .sort((a,b)=>a.marca.localeCompare(b.marca)||a.cat.localeCompare(b.cat)||a.nombre.localeCompare(b.nombre));
+  let html='',m='';
+  for(const p of L){if(p.marca!==m){m=p.marca;html+=`<tr class="marca"><td colspan="7">${esc(m)} · ${L.filter(x=>x.marca===m).length}</td></tr>`}
+    const aviso=p.may&&p.pub&&p.may>=p.pub?' <span class="tag" title="El precio mayorista es igual o mayor al de cliente final">revisar precio</span>':'';
+    html+=`<tr><td>${foto(p)}<b>${esc(p.nombre)}</b>${p.variante?` <span class="sub">· ${esc(p.variante)}</span>`:''}${p.comp?'<span class="tag">kit</span>':''}</td><td class="sub">${CATS[p.cat]||p.cat}</td><td class="num">${cop(p.pub)}${p.antes?`<div class="sub"><s>${cop(p.antes)}</s></div>`:''}</td><td class="num">${cop(p.may)}${aviso}</td><td class="num">${stHtml(p)}</td>
+    <td><label class="switch"><input type="checkbox" data-web="${esc(p.id)}" ${p.web?'checked':''}> ${p.web?(p.disponible?'Sí':'Agotado'):'No'}</label></td>
+    <td class="num"><button class="btn sec peq" data-ed="${esc(p.id)}">Editar</button> <button class="btn sec peq" data-mv="${esc(p.id)}" title="Registrar venta o entrada">±</button></td></tr>`}
+  $('tInv').innerHTML=html||'<tr><td colspan="7" class="vacio">No hay productos con ese filtro.</td></tr>';
+}
+['fq','fmarca','fcat','festado'].forEach(id=>$(id).addEventListener('input',pintarInv));
+$('tInv').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if(ed)return abrir(byId(ed.dataset.ed));
+  const mv=e.target.closest('[data-mv]');if(mv){document.querySelector('nav.tabs [data-t=mov]').click();$('lineas').innerHTML='';agregarLinea(byId(mv.dataset.mv));}});
+$('tInv').addEventListener('change',async e=>{const c=e.target.closest('[data-web]');if(!c)return;const p=byId(c.dataset.web);c.disabled=true;
+  if(!await accion({accion:'producto',producto:{...p,web:c.checked}}))c.checked=!c.checked;c.disabled=false});
+
+// ---- producto (crear/editar)
+let editando=null;
+function abrir(p){
+  editando=p||null;$('prodErr').textContent='';
+  $('dlgTit').textContent=p?'Editar producto':'Nuevo producto';
+  $('pCat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  $('pMarca').value=p?.marca||'';$('pCat').value=p?.cat||'capilar';$('pNombre').value=p?.nombre||'';$('pVar').value=p?.variante||'';
+  $('pPub').value=p?.pub??'';$('pMay').value=p?.may??'';$('pAntes').value=p?.antes??'';$('pStock').value=p?.stock??'';
+  $('pWeb').checked=p?!!p.web:true;$('pImg').value=p?.img&&/^https?:/.test(p.img)?p.img:'';$('pImg').placeholder=p?.img&&!/^https?:/.test(p.img)?'Ya tiene foto del catálogo (pega un enlace para cambiarla)':'https://…';
+  $('pNota').value=p?.nota||'';$('pDel').hidden=!p;$('pCompQ').value='';
+  pintarComp(new Set(p?.comp||[]));$('pCompBox').open=!!(p&&p.comp);
+  $('dlg').showModal();
+}
+function pintarComp(sel){const q=norm($('pCompQ').value);
+  $('pComp').innerHTML=E.productos.filter(x=>x.id!==editando?.id&&!x.comp).filter(x=>sel.has(x.id)||!q||norm(x.marca+' '+nombre(x)).includes(q))
+   .map(x=>`<label><input type="checkbox" value="${esc(x.id)}" ${sel.has(x.id)?'checked':''}> ${esc(x.marca)} · ${esc(nombre(x))} <span class="sub">(${x.stockCalc??'sin control'})</span></label>`).join('');
+  $('pStockBox').style.opacity=sel.size?.4:1;$('pStock').disabled=!!sel.size}
+const compSel=()=>new Set([...$('pComp').querySelectorAll('input:checked')].map(i=>i.value));
+$('pCompQ').oninput=()=>pintarComp(compSel());
+$('pComp').onchange=()=>pintarComp(compSel());
+$('nuevo').onclick=()=>abrir(null);
+$('pCancel').onclick=()=>$('dlg').close();
+$('fProd').onsubmit=async e=>{e.preventDefault();
+  const img=$('pImg').value.trim()||(editando&&editando.img&&!/^https?:/.test(editando.img)?editando.img:'');
+  const prod={id:editando?.id,marca:$('pMarca').value,cat:$('pCat').value,nombre:$('pNombre').value,variante:$('pVar').value,pub:$('pPub').value,may:$('pMay').value,antes:$('pAntes').value,stock:$('pStock').value,web:$('pWeb').checked,img,url:editando?.url||'',nota:$('pNota').value,comp:[...compSel()]};
+  if(await accion({accion:'producto',producto:prod},$('pSave')))$('dlg').close()};
+$('pDel').onclick=async()=>{if(!editando)return;if(!confirm(`¿Eliminar "${nombre(editando)}" del inventario? Las ventas ya registradas se conservan en el historial.`))return;
+  if(await accion({accion:'eliminar',id:editando.id},$('pDel')))$('dlg').close()};
+
+// ---- movimientos
+const etiqueta=p=>`${p.marca} · ${nombre(p)}`;
+const porEtiqueta=t=>E.productos.find(p=>etiqueta(p)===t);
+const tipoMov=()=>document.querySelector('[name=tipo]:checked').value;
+function precioSug(p){if(!p)return '';if(tipoMov()!=='venta')return '';return $('canal').value==='mayorista'?(p.may??p.pub??''):(p.pub??'')}
+function agregarLinea(p){const d=document.createElement('div');d.className='linea';
+  d.innerHTML=`<label>Producto<input list="dlProd" class="lp" placeholder="Escribe para buscar…" required></label><label>Cantidad<input type="number" class="lc" min="1" step="1" value="1" required></label><label class="lpr">Precio unidad<input type="number" class="lu" min="0" step="100"></label><div class="tot"></div><button type="button" class="x" aria-label="Quitar">×</button>`;
+  $('lineas').appendChild(d);if(p){d.querySelector('.lp').value=etiqueta(p);d.querySelector('.lu').value=precioSug(p)}
+  d.querySelector('.x').onclick=()=>{if($('lineas').children.length>1){d.remove();totales()}};
+  d.querySelector('.lp').addEventListener('change',()=>{const p=porEtiqueta(d.querySelector('.lp').value);d.querySelector('.lu').value=precioSug(p);totales()});
+  d.addEventListener('input',totales);totales();
+  if(!p)d.querySelector('.lp').focus();
+}
+function totales(){const v=tipoMov()==='venta';let t=0;
+  for(const d of $('lineas').children){const p=porEtiqueta(d.querySelector('.lp').value);const c=+d.querySelector('.lc').value||0,u=+d.querySelector('.lu').value||0;
+    d.querySelector('.lpr').style.visibility=v?'visible':'hidden';
+    d.querySelector('.tot').innerHTML=v&&p?cop(c*u):(p?`<span class="sub">Stock: ${p.stockCalc??'sin control'}</span>`:'');t+=c*u}
+  $('totalMov').textContent=v?'Total venta: '+cop(t):'';$('canalBox').style.visibility=v?'visible':'hidden';$('btnMov').textContent=v?'Registrar venta':tipoMov()==='entrada'?'Registrar entrada':'Registrar salida'}
+document.querySelectorAll('[name=tipo]').forEach(r=>r.onchange=()=>{for(const d of $('lineas').children){d.querySelector('.lu').value=precioSug(porEtiqueta(d.querySelector('.lp').value))}totales()});
+$('canal').onchange=()=>{for(const d of $('lineas').children){d.querySelector('.lu').value=precioSug(porEtiqueta(d.querySelector('.lp').value))}totales()};
+$('otra').onclick=()=>agregarLinea();
+function prepararForm(){$('fecha').value=hoy();if(!$('lineas').children.length)agregarLinea()}
+$('fMov').onsubmit=async e=>{e.preventDefault();$('movErr').textContent='';
+  const tipo=tipoMov(),movs=[];
+  for(const d of $('lineas').children){const p=porEtiqueta(d.querySelector('.lp').value);if(!p){$('movErr').textContent='Elige cada producto de la lista que aparece al escribir.';return}
+    movs.push({tipo,id:p.id,cantidad:d.querySelector('.lc').value,precio:tipo==='venta'?d.querySelector('.lu').value:null,canal:$('canal').value,fecha:$('fecha').value,nota:$('nota').value})}
+  if(await accion({accion:'movimiento',movimientos:movs},$('btnMov'))){$('lineas').innerHTML='';$('nota').value='';agregarLinea()}};
+
+function filaMov(m,acciones){const tipos={venta:'Venta',entrada:'Entrada',salida:'Salida'};
+  return `<tr class="${m.anulado?'anulado':''}"><td>${esc(m.fecha)}</td><td><span class="tipo ${m.tipo}">${tipos[m.tipo]}</span></td><td>${esc(m.marca)} · ${esc(m.nombre)}</td><td class="num">${m.cantidad}</td><td>${m.canal==='mayorista'?'Mayorista':m.canal==='publico'?'Cliente final':''}</td><td class="num">${m.tipo==='venta'?cop(m.precio):''}</td><td class="num">${m.tipo==='venta'?cop(m.total):''}</td><td class="sub">${esc(m.nota)}</td><td>${m.anulado?'<span class="sub">Anulado</span>':acciones?`<button class="btn rojo peq" data-an="${esc(m.mid)}">Anular</button>`:''}</td></tr>`}
+function pintarUlt(){$('tUlt').innerHTML=E.movimientos.slice(0,8).map(m=>filaMov(m,true)).join('')||'<tr><td class="vacio">Aún no hay movimientos.</td></tr>'}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-an]');if(!b)return;const m=E.movimientos.find(x=>x.mid===b.dataset.an);
+  if(!confirm(`¿Anular ${m.tipo} de ${m.cantidad} × ${m.nombre}? Las existencias vuelven a como estaban.`))return;await accion({accion:'anular',mid:m.mid},b)});
+
+// ---- historial
+const mesesNom=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function pintarHis(){
+  const meses=[...new Set([hoy().slice(0,7),...E.movimientos.map(m=>m.fecha.slice(0,7))])].sort().reverse();
+  const sel=$('hmes'),v=sel.value;sel.innerHTML='<option value="">Todo</option>'+meses.map(m=>`<option value="${m}">${mesesNom[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('');sel.value=v||meses[0];
+  const L=movsFiltrados();
+  const ventas=L.filter(m=>m.tipo==='venta'&&!m.anulado);
+  const sum=(a,f)=>a.reduce((s,m)=>s+f(m),0);
+  const vp=ventas.filter(m=>m.canal!=='mayorista'),vm=ventas.filter(m=>m.canal==='mayorista');
+  $('hkpis').innerHTML=`<div class="kpi"><span>Ventas</span><b>${cop(sum(ventas,m=>m.total))}</b></div><div class="kpi"><span>Unidades vendidas</span><b>${sum(ventas,m=>m.cantidad)}</b></div><div class="kpi"><span>Cliente final</span><b>${cop(sum(vp,m=>m.total))}</b></div><div class="kpi"><span>Mayorista</span><b>${cop(sum(vm,m=>m.total))}</b></div><div class="kpi"><span>Unidades que entraron</span><b>${sum(L.filter(m=>m.tipo==='entrada'&&!m.anulado),m=>m.cantidad)}</b></div><div class="kpi"><span>Salidas (no venta)</span><b>${sum(L.filter(m=>m.tipo==='salida'&&!m.anulado),m=>m.cantidad)}</b></div>`;
+  const top={};for(const m of ventas){top[m.marca+' · '+m.nombre]=(top[m.marca+' · '+m.nombre]||0)+m.cantidad}
+  const tm={};for(const m of ventas){tm[m.marca]=(tm[m.marca]||0)+m.total}
+  const lista=(o,f)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${f(v)}</td></tr>`).join('')||'<tr><td class="sub">Sin ventas en este periodo.</td></tr>';
+  $('htops').innerHTML=`<div class="card"><h3>Lo más vendido</h3><table>${lista(top,v=>v+' und.')}</table></div><div class="card"><h3>Ventas por marca</h3><table>${lista(tm,cop)}</table></div>`;
+  $('tHis').innerHTML=L.map(m=>filaMov(m,true)).join('')||'<tr><td colspan="9" class="vacio">No hay movimientos en este periodo.</td></tr>';
+}
+function movsFiltrados(){const mes=$('hmes').value,t=$('htipo').value,q=norm($('hq').value);
+  return E.movimientos.filter(m=>(!mes||m.fecha.startsWith(mes))&&(!t||m.tipo===t)&&(!q||norm(m.marca+' '+m.nombre+' '+m.nota).includes(q)))}
+['hmes','htipo','hq'].forEach(id=>$(id).addEventListener('input',pintarHis));
+
+function csv(nombreArchivo,filas){const t='﻿'+filas.map(f=>f.map(c=>{c=c??'';c=String(c);return /[";\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=nombreArchivo;a.click()}
+$('csvHis').onclick=()=>csv('essere-movimientos-'+($('hmes').value||'todo')+'.csv',[['Fecha','Tipo','Marca','Producto','Cantidad','Cliente','Precio unidad','Total','Nota','Anulado'],...movsFiltrados().map(m=>[m.fecha,m.tipo,m.marca,m.nombre,m.cantidad,m.canal==='mayorista'?'Mayorista':m.canal?'Cliente final':'',m.tipo==='venta'?m.precio:'',m.tipo==='venta'?m.total:'',m.nota,m.anulado?'Sí':''])]);
+$('csvInv').onclick=()=>csv('essere-inventario-'+hoy()+'.csv',[['Marca','Categoría','Producto','Variante','Precio cliente final','Precio mayorista','Stock','En la web'],...E.productos.map(p=>[p.marca,CATS[p.cat],p.nombre,p.variante,p.pub,p.may,p.stockCalc??'Sin control',p.web?'Sí':'No'])]);
+
+// ---- banners
+function pintarBan(){const B=E.banners||{};
+  const opts=sel=>E.productos.filter(p=>p.web).sort((a,b)=>etiqueta(a).localeCompare(etiqueta(b))).map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>${esc(etiqueta(p))}${p.disponible?'':' (agotado)'}</option>`).join('');
+  $('banCards').innerHTML=[['combo','Combo del mes'],['producto','Producto del mes']].map(([k,n])=>{const b=B[k]||{};const p=b.id&&byId(b.id);
+    return `<div class="card form" data-ban="${k}"><h3>${n}</h3><label class="switch"><input type="checkbox" class="bA" ${b.activo?'checked':''}> Mostrar este banner</label>
+    <label>Producto<select class="bP"><option value="">— Elige —</option>${opts(b.id)}</select></label>
+    ${p&&!p.disponible?'<p class="error">Este producto está agotado: el banner no se verá hasta que haya stock.</p>':''}
+    <label>Etiqueta<input class="bT" value="${esc(b.titulo||n)}" maxlength="60"></label>
+    <label>Texto<textarea class="bX" maxlength="240">${esc(b.texto||'')}</textarea></label>
+    <label>Precio especial cliente final (opcional)<input type="number" class="bR" min="0" step="100" value="${b.precioPromo??''}" placeholder="${p?'Normal: '+cop(p.pub):''}"></label>
+    <p class="ayuda">Si pones un precio especial, en la web se ve el normal tachado.</p></div>`}).join('')}
+$('fBan').onsubmit=async e=>{e.preventDefault();const banners={};
+  document.querySelectorAll('[data-ban]').forEach(c=>{banners[c.dataset.ban]={activo:c.querySelector('.bA').checked,id:c.querySelector('.bP').value,titulo:c.querySelector('.bT').value,texto:c.querySelector('.bX').value,precioPromo:c.querySelector('.bR').value}});
+  await accion({accion:'banners',banners},e.submitter)};
+
+if(TOKEN)cargar().catch(()=>salir());
+}
+</script>
+</body>
+</html>
