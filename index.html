@@ -90,6 +90,10 @@ main{padding-bottom:40px}
 footer{background:var(--vino2);color:#F6E8E4;padding:34px 0;font-size:14px}
 footer .firma{font-family:"Pinyon Script",cursive;font-size:56px;color:var(--rosa2);margin:0;line-height:1}
 footer p{margin:6px 0;max-width:70ch}
+.adm{color:#F1DCD8;font-size:13px;text-decoration:none;border:1px solid rgba(241,220,216,.4);border-radius:999px;padding:6px 12px;display:inline-block;margin-top:8px}
+.adm:hover{background:rgba(255,255,255,.1)}
+.adm-top{position:absolute;top:10px;right:max(4vw,16px);font-size:12px;color:#F1DCD8;text-decoration:none;opacity:.8}
+.adm-top:hover{opacity:1;text-decoration:underline}
 @media(max-width:860px){.bans{grid-template-columns:1fr}}
 @media(max-width:760px){.bar{position:static}html{scroll-padding-top:0}.hero .wrap{grid-template-columns:1fr}.bolsa{width:min(70%,260px)}}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.nom{font-size:14px}.ahora{font-size:17px}.body{padding:10px}.ban{grid-template-columns:1fr 38%;padding:18px 0 18px 16px;min-height:0}.ban p{font-size:14px}.modo button{padding:10px 12px;font-size:14px}}
@@ -104,6 +108,7 @@ footer p{margin:6px 0;max-width:70ch}
 </section>
 
 <header class="hero">
+  <a class="adm-top" href="/admin" style="color:var(--vino2)">🔒 Admin</a>
   <div class="wrap">
     <div>
       <p class="firma">Essere</p>
@@ -142,6 +147,7 @@ footer p{margin:6px 0;max-width:70ch}
     <p class="firma">Essere</p>
     <p>Precios en pesos colombianos. Solo mostramos los productos que tenemos disponibles; si algo se agota, desaparece del catálogo hasta que vuelva a llegar.</p>
     <p>Haz tu pedido por WhatsApp al 316 149 3188. Envíos a toda Colombia.</p>
+    <p><a class="adm" href="/admin">🔒 Acceso administración</a></p>
   </div>
 </footer>
 
@@ -164,7 +170,7 @@ const $=id=>document.getElementById(id);
 const tabs=$('tabs'),main=$('main'),chips=$('marcas'),q=$('q'),orden=$('orden');
 orden.value=st.orden;
 const may=()=>st.modo==='mayorista';
-const src=o=>o.img?(IMGS[o.img]||(/^https?:\/\//.test(o.img)?o.img:'')):'';
+const src=o=>o.img?(IMGS[o.img]||(/^(https?:\/\/|\/api\/foto\?)/.test(o.img)?o.img:'')):'';
 const nombre=o=>o.nombre+(o.variante?' ('+o.variante+')':'');
 // precio a mostrar según la pestaña
 function precio(o){if(may())return o.may?{v:o.may}:null;return o.pub?{v:o.pub,antes:o.antes&&o.antes>o.pub?o.antes:null}:null}

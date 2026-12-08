@@ -95,6 +95,8 @@ dialog form{padding:22px;display:grid;gap:12px}
 .tipo.venta{background:#E5EFDF;color:var(--ok)}.tipo.entrada{background:#E2ECF6;color:#2F5D8A}.tipo.salida{background:#FBEBD0;color:var(--warn)}
 .vacio{padding:30px;text-align:center;color:var(--muted)}
 .ayuda{font-size:13px;color:var(--muted);margin:4px 0 0}
+.fotoBox{display:flex;gap:14px;align-items:flex-start;border:1px dashed var(--rosa);border-radius:12px;padding:12px;background:#FFFBF8}
+#pPrev{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
 .thumb{width:36px;height:36px;object-fit:contain;border-radius:6px;background:#FBF6F2;vertical-align:middle;margin-right:8px}
 @media(max-width:700px){.linea{grid-template-columns:1fr 70px 1fr 36px}.linea .tot{display:none}}
 </style>
@@ -217,7 +219,14 @@ dialog form{padding:22px;display:grid;gap:12px}
     <label id="pStockBox">Stock actual<input id="pStock" type="number" min="0" step="1" placeholder="Vacío = sin control"></label>
   </div>
   <label class="switch"><input type="checkbox" id="pWeb"> Mostrar en la web</label>
-  <label>Foto (enlace de imagen, opcional)<input id="pImg" placeholder="https://… o déjalo como está"></label>
+  <div class="fotoBox">
+    <img id="pPrev" alt="" hidden>
+    <div style="flex:1;display:grid;gap:8px">
+      <label>Foto del producto<input type="file" id="pFile" accept="image/*"></label>
+      <p class="ayuda" style="margin:0">Toma una foto o elige una de tu galería. Se ajusta sola de tamaño.</p>
+      <details><summary class="sub" style="cursor:pointer">O pega un enlace de imagen</summary><input id="pImg" placeholder="https://…" style="margin-top:6px"></details>
+    </div>
+  </div>
   <label>Descripción corta<textarea id="pNota"></textarea></label>
   <details id="pCompBox"><summary style="cursor:pointer;color:var(--vino2);font-weight:600">¿Es un kit? Elige los productos que trae</summary>
     <p class="ayuda">Al vender el kit se descuenta una unidad de cada producto, y el kit se oculta cuando falta alguno.</p>
@@ -264,7 +273,8 @@ $('fLogin').onsubmit=async e=>{e.preventDefault();$('loginErr').textContent='';c
   catch(err){$('loginErr').textContent=err.message}finally{b.disabled=false}};
 async function cargar(){E=await api('/api/admin');$('login').hidden=true;$('app').hidden=false;prepararForm();pintar();cargarFotos()}
 async function cargarFotos(){if(IMGS)return;try{const h=await fetch('/').then(r=>r.text());const m=h.match(/<script id="imgs" type="application\/json">([\s\S]*?)<\/script>/);IMGS=m?JSON.parse(m[1]):{};pintarInv()}catch(e){IMGS={}}}
-const foto=p=>{if(!p.img)return '';const s=IMGS&&IMGS[p.img]||(/^https?:/.test(p.img)?p.img:'');return s?`<img class="thumb" src="${esc(s)}" alt="">`:''};
+const fotoSrc=p=>!p||!p.img?'':(IMGS&&IMGS[p.img])||(/^(https?:|\/api\/foto\?)/.test(p.img)?p.img:'');
+const foto=p=>{const s=fotoSrc(p);if(!s)return '';return s?`<img class="thumb" src="${esc(s)}" alt="">`:''};
 
 // tabs
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
@@ -310,7 +320,9 @@ $('tInv').addEventListener('change',async e=>{const c=e.target.closest('[data-we
   if(!await accion({accion:'producto',producto:{...p,web:c.checked}}))c.checked=!c.checked;c.disabled=false});
 
 // ---- producto (crear/editar)
-let editando=null;
+let editando=null,FOTO=null;
+// Reduce la foto a máx. 900 px y JPEG antes de subirla
+function reducir(file){return new Promise((ok,mal)=>{const img=new Image();img.onload=()=>{const m=900,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c.toDataURL('image/jpeg',.85))};img.onerror=()=>mal(new Error('No pude leer esa imagen. Prueba con una foto JPG o PNG.'));img.src=URL.createObjectURL(file)})}
 function abrir(p){
   editando=p||null;$('prodErr').textContent='';
   $('dlgTit').textContent=p?'Editar producto':'Nuevo producto';
@@ -319,6 +331,7 @@ function abrir(p){
   $('pPub').value=p?.pub??'';$('pMay').value=p?.may??'';$('pAntes').value=p?.antes??'';$('pStock').value=p?.stock??'';
   $('pWeb').checked=p?!!p.web:true;$('pImg').value=p?.img&&/^https?:/.test(p.img)?p.img:'';$('pImg').placeholder=p?.img&&!/^https?:/.test(p.img)?'Ya tiene foto del catálogo (pega un enlace para cambiarla)':'https://…';
   $('pNota').value=p?.nota||'';$('pDel').hidden=!p;$('pCompQ').value='';
+  FOTO=null;$('pFile').value='';const ps=fotoSrc(p);$('pPrev').hidden=!ps;$('pPrev').src=ps||'';
   pintarComp(new Set(p?.comp||[]));$('pCompBox').open=!!(p&&p.comp);
   $('dlg').showModal();
 }
@@ -330,11 +343,13 @@ const compSel=()=>new Set([...$('pComp').querySelectorAll('input:checked')].map(
 $('pCompQ').oninput=()=>pintarComp(compSel());
 $('pComp').onchange=()=>pintarComp(compSel());
 $('nuevo').onclick=()=>abrir(null);
+$('pFile').onchange=async()=>{const f=$('pFile').files[0];if(!f)return;try{FOTO=await reducir(f);$('pPrev').src=FOTO;$('pPrev').hidden=false;$('prodErr').textContent=''}catch(e){FOTO=null;$('prodErr').textContent=e.message}};
+$('pImg').oninput=()=>{const v=$('pImg').value.trim();if(/^https?:/.test(v)){$('pPrev').src=v;$('pPrev').hidden=false}};
 $('pCancel').onclick=()=>$('dlg').close();
 $('fProd').onsubmit=async e=>{e.preventDefault();
   const img=$('pImg').value.trim()||(editando&&editando.img&&!/^https?:/.test(editando.img)?editando.img:'');
   const prod={id:editando?.id,marca:$('pMarca').value,cat:$('pCat').value,nombre:$('pNombre').value,variante:$('pVar').value,pub:$('pPub').value,may:$('pMay').value,antes:$('pAntes').value,stock:$('pStock').value,web:$('pWeb').checked,img,url:editando?.url||'',nota:$('pNota').value,comp:[...compSel()]};
-  if(await accion({accion:'producto',producto:prod},$('pSave')))$('dlg').close()};
+  if(await accion({accion:'producto',producto:prod,foto:FOTO},$('pSave')))$('dlg').close()};
 $('pDel').onclick=async()=>{if(!editando)return;if(!confirm(`¿Eliminar "${nombre(editando)}" del inventario? Las ventas ya registradas se conservan en el historial.`))return;
   if(await accion({accion:'eliminar',id:editando.id},$('pDel')))$('dlg').close()};
 
